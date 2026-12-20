@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6c4df" />
+    <meta name="description" content="DATAVEX social media comment insights" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="assets/datavex-logo.jpeg" type="image/jpeg" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>DATAVEX — Sosyal Dinleme</title>
+  </head>
+  <body>
+    <main class="dashboard" id="overview">
+      <header class="topbar">
+        <a class="brand" href="#overview" aria-label="DATAVEX ana sayfa" data-i18n-aria-label="brandHome">
+          <img class="brand-mark" src="assets/datavex-logo.jpeg" alt="" />
+          <span>DATAVEX</span>
+        </a>
+        <nav class="main-nav" aria-label="Ana menü" data-i18n-aria-label="mainMenu">
+          <a class="nav-link active" href="#overview" data-i18n="dashboard">Dashboard</a>
+          <a class="nav-link" href="#feed"><span data-i18n="commentFeed">Yorum akışı</span> <span class="nav-count" id="navCount">8</span></a>
+          <a class="nav-link" href="#ai" data-i18n="ai">Yapay zekâ</a>
+          <a class="nav-link" href="#about" data-i18n="about">Hakkımızda</a>
+          <a class="nav-link" href="#contact" data-i18n="contact">İletişim</a>
+        </nav>
+        <div class="header-controls">
+          <label class="language-switch">
+            <span class="sr-only" data-i18n="languageLabel">Dil / Language</span>
+            <select id="languageSelect" aria-label="Dil / Language">
+              <option value="tr">Türkçe</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <button class="theme-button" id="themeButton" type="button" aria-label="Siyah beyaz temaya geç" data-i18n-aria-label="themeToMono">◐</button>
+        </div>
+      </header>
+
+      <section class="toolbar" aria-label="Gösterim ayarları" data-i18n-aria-label="displaySettings">
+        <label class="period-select">
+          <span class="sr-only" data-i18n="dateRange">Tarih aralığı</span>
+          <select id="periodSelect">
+            <option value="60" data-i18n="last2Months">Son 2 ay</option>
+            <option value="30" data-i18n="last30Days">Son 30 gün</option>
+            <option value="7" data-i18n="last7Days">Son 7 gün</option>
+          </select>
+        </label>
+        <div class="toolbar-actions">
+          <span class="demo-label"><span aria-hidden="true"></span><span data-i18n="demoFeedLabel">Demo verisi</span></span>
+          <button class="manage-button" id="manageAccounts" type="button" aria-expanded="false"><span data-i18n="connectAccounts">Hesapları bağla</span></button>
+          <button class="sync-button" id="syncButton" type="button" disabled data-i18n="addDemoComments">Demo yorumları ekle</button>
+        </div>
+      </section>
+
+      <section class="accounts-panel" id="accountsPanel" hidden aria-label="Sosyal hesap bağlantıları" data-i18n-aria-label="socialAccountConnections">
+        <div class="accounts-heading">
+          <div>
+            <h2 data-i18n="socialAccounts">Sosyal hesaplar</h2>
+            <p data-i18n="socialAccountsDescription">Buradan platform hesaplarını yönetebilirsin. Şimdilik demo bağlantıları gerçek hesaba erişmez; yalnızca örnek yorum ekler.</p>
+          </div>
+          <span class="demo-pill">DEMO</span>
+        </div>
+        <div class="youtube-integration-card">
+          <div class="youtube-integration-info">
+            <span class="youtube-mark" aria-hidden="true">▶</span>
+            <div>
+              <strong data-i18n="youtubeOAuth">YouTube · gerçek OAuth bağlantısı</strong>
+              <p id="youtubeStatus" role="status">Yerel backend kontrol ediliyor…</p>
+            </div>
+          </div>
+          <div class="youtube-controls">
+            <select id="youtubeChannelSelect" aria-label="YouTube kanalı" hidden></select>
+            <button class="youtube-connect-button" id="youtubeConnectButton" type="button" disabled data-i18n="connectGoogle">Google ile bağla</button>
+            <button class="youtube-sync-button" id="youtubeSyncButton" type="button" disabled data-i18n="getYoutubeComments">YouTube yorumlarını getir</button>
+            <button class="youtube-disconnect-button" id="youtubeDisconnectButton" type="button" hidden data-i18n="disconnect">Bağlantıyı kes</button>
+            <a class="setup-link" href="YOUTUBE_SETUP.md" data-i18n="setupGuide">Kurulum rehberi</a>
+          </div>
+        </div>
+        <div class="account-grid" id="accountGrid"></div>
+      </section>
+
+      <section class="analytics-grid" aria-label="Yorum istatistikleri" data-i18n-aria-label="commentAnalytics">
+        <article class="chart-panel source-panel">
+          <div class="panel-heading">
+            <div>
+              <h2 data-i18n="commentSources">Yorum kaynakları</h2>
+              <p><strong id="mentionCount">8 yorum</strong> <span data-i18n="inFeed">akışta</span></p>
+            </div>
+            <button class="more-button" type="button" aria-label="Kaynak grafiği bilgisi" data-i18n-aria-label="sourceChartInfo">•••</button>
+          </div>
+          <div class="source-chart" aria-label="Seçili tarih aralığında platformlara göre yorum dağılımı">
+            <div class="chart-y-labels" aria-hidden="true"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div>
+            <div class="bar-chart" id="sourceChart"></div>
+          </div>
+        </article>
+
+        <article class="chart-panel trend-panel">
+          <div class="panel-heading">
+            <div>
+              <h2 data-i18n="commentTrend">Yorum eğilimi</h2>
+              <p class="trend-total"><strong id="trendTotal">8</strong> <span class="trend-change" data-i18n="inSelectedRange">seçili aralıkta</span></p>
+            </div>
+            <button class="more-button" type="button" aria-label="Yorum eğilimi bilgisi" data-i18n-aria-label="trendChartInfo">•••</button>
+          </div>
+          <div class="trend-chart" role="img" aria-label="Seçili tarih aralığındaki yorum sayısının zaman içindeki dağılımı" data-i18n-aria-label="trendChartDescription">
+            <div class="trend-grid" aria-hidden="true"></div>
+            <svg viewBox="0 0 600 170" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="trendFill" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#a62be8" stop-opacity=".18" />
+                  <stop offset="100%" stop-color="#a62be8" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <path class="trend-area" id="trendArea" />
+              <path class="trend-line" id="trendLine" />
+            </svg>
+            <div class="trend-axis" id="trendAxis" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <article class="chart-panel impact-panel" aria-label="Yorumların duygu etkisi" data-i18n-aria-label="sentimentImpact">
+          <div class="panel-heading">
+            <div>
+              <h2 data-i18n="commentImpact">Yorum etkisi</h2>
+              <p data-i18n="sentimentDistribution">Olumlu, olumsuz ve nötr dağılımı</p>
+            </div>
+            <button class="more-button" type="button" aria-label="Duygu dağılımı bilgisi" data-i18n-aria-label="sentimentInfo">•••</button>
+          </div>
+          <div class="impact-stats">
+            <button class="impact-stat positive" type="button" data-sentiment="Olumlu">
+              <span data-i18n="positive">Olumlu</span><strong id="positiveCount">0</strong><em id="positivePercent">%0</em>
+            </button>
+            <button class="impact-stat negative" type="button" data-sentiment="Olumsuz">
+              <span data-i18n="negative">Olumsuz</span><strong id="negativeCount">0</strong><em id="negativePercent">%0</em>
+            </button>
+            <button class="impact-stat neutral" type="button" data-sentiment="Nötr">
+              <span data-i18n="neutral">Nötr</span><strong id="neutralCount">0</strong><em id="neutralPercent">%0</em>
+            </button>
+          </div>
+          <div class="impact-bar" role="img" aria-label="Yorumların duygu dağılımı" data-i18n-aria-label="sentimentChartDescription">
+            <span class="positive-segment" id="positiveSegment"></span>
+            <span class="negative-segment" id="negativeSegment"></span>
+            <span class="neutral-segment" id="neutralSegment"></span>
+          </div>
+          <p class="impact-hint" data-i18n="sentimentFilterHint">Duyguya göre yorumları filtrelemek için bir gruba dokun.</p>
+        </article>
+      </section>
+
+      <section class="feed-section" id="feed">
+        <div class="feed-heading">
+          <div>
+            <h2 data-i18n="latestComments">Son yorumlar</h2>
+            <p id="feedDescription">Örnek akış ve senin analizlerin</p>
+          </div>
+          <div class="feed-actions">
+            <div class="stream-status" id="streamStatus" role="status">
+              <span class="stream-dot"></span>
+              <span id="streamStatusText">Demo akışı açık · 60 sn</span>
+            </div>
+            <button class="stream-toggle" id="streamToggle" type="button" aria-pressed="true">Akışı duraklat</button>
+            <button class="priority-toggle" id="priorityToggle" type="button" aria-pressed="false">
+              <span aria-hidden="true">!</span><span data-i18n="priorityLabel">Öncelikli</span><b id="priorityCount">0</b>
+            </button>
+            <button class="add-button" id="openComposer" type="button"><span>+</span><span data-i18n="analyzeComment">Yorum analiz et</span></button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <span id="activeFilters">Tüm kaynaklar · tüm duygular</span>
+          <div class="filter-row-controls">
+            <label class="comment-search-label">
+              <span class="sr-only" data-i18n="commentSearchLabel">Yorumlarda ara</span>
+              <input id="commentSearch" type="search" maxlength="100" autocomplete="off" placeholder="Yazar veya yorum ara..." data-i18n-placeholder="commentSearchPlaceholder" />
+            </label>
+            <label class="topic-filter-label">
+              <span class="sr-only" data-i18n="topicFilterLabel">Konuya göre filtrele</span>
+              <select id="topicFilter" aria-label="Konuya göre filtrele">
+                <option value="" data-i18n="allTopics">Tüm konular</option>
+                <option value="delivery" data-i18n="topicDelivery">Kargo ve teslimat</option>
+                <option value="support" data-i18n="topicSupport">Destek</option>
+                <option value="price" data-i18n="topicPrice">Fiyat</option>
+                <option value="quality" data-i18n="topicQuality">Ürün kalitesi</option>
+                <option value="feature" data-i18n="topicFeature">Özellik isteği</option>
+                <option value="general" data-i18n="topicGeneral">Genel</option>
+              </select>
+            </label>
+            <select id="statusFilter" class="status-filter" aria-label="Duruma göre filtrele">
+              <option value="" data-i18n="allStatuses">Tüm durumlar</option>
+              <option value="pending" data-i18n="pendingStatus">Bekliyor</option>
+              <option value="resolved" data-i18n="resolvedStatus">Çözüldü</option>
+            </select>
+            <button id="clearFilters" type="button" hidden data-i18n="clearFilters">Filtreleri temizle</button>
+          </div>
+        </div>
+        <div class="topic-summary" id="topicSummary" role="status" aria-live="polite"></div>
+        <div class="workspace-tools">
+          <div class="saved-view-controls">
+            <label>
+              <span class="sr-only" data-i18n="savedViews">Kayıtlı görünümler</span>
+              <select id="savedViewSelect" aria-label="Kayıtlı görünümler">
+                <option value="" data-i18n="chooseSavedView">Görünüm seç</option>
+              </select>
+            </label>
+            <input id="savedViewName" maxlength="40" placeholder="Görünüm adı" aria-label="Görünüm adı" data-i18n-placeholder="savedViewName" />
+            <button id="saveViewButton" type="button" data-i18n="saveView">Görünümü kaydet</button>
+            <button id="deleteViewButton" type="button" disabled data-i18n="deleteView">Sil</button>
+          </div>
+          <div class="report-controls">
+            <span class="report-hint" data-i18n="exportFilteredHint">Geçerli filtrelerdeki yorumları dışa aktar</span>
+            <button id="exportCsvButton" type="button" data-i18n="exportCsv">CSV indir</button>
+            <button id="exportPdfButton" type="button" data-i18n="exportPdf">PDF yazdır</button>
+            <button id="teamButton" type="button" aria-expanded="false" data-i18n="team">Ekip</button>
+          </div>
+        </div>
+        <div class="print-report-header">
+          <strong>DATAVEX</strong>
+          <span id="printReportMeta"></span>
+        </div>
+
+        <form class="composer" id="composer" hidden>
+          <label for="commentInput" data-i18n="pasteComment">Analiz etmek istediğin yorumu yapıştır</label>
+          <textarea id="commentInput" rows="3" maxlength="1000" placeholder="Örn. Ürün çok güzel, hızlı teslimat için teşekkürler!" data-i18n-placeholder="commentPlaceholder"></textarea>
+          <div class="composer-footer">
+            <span id="charCount">0 / 1000</span>
+            <button class="analyze-button" id="analyzeButton" type="submit"><span data-i18n="analyze">Analiz et</span> <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+
+        <div class="mention-grid" id="mentionGrid" aria-live="polite"></div>
+        <p class="empty-feed" id="emptyFeed" hidden data-i18n="emptyFeed">Bu filtrelerde gösterilecek yorum yok.</p>
+        <div class="feed-footer"><span data-i18n="demoDisclaimer">Demo içerikleri örnek amaçlıdır</span><a href="#overview" data-i18n="backToTop">Başa dön ↑</a></div>
+      </section>
+
+      <section class="team-panel info-panel" id="teamPanel" hidden>
+        <div class="team-panel-heading">
+          <div>
+            <p class="section-kicker" data-i18n="team">EKİP</p>
+            <h2 data-i18n="teamTitle">Ekip ve roller</h2>
+            <p class="info-copy" data-i18n="teamDescription">Bu yerel demo ekip üyelerini yalnızca bu oturumda gösterir. Davet gönderilmez ve üyeler sunucuya kaydedilmez.</p>
+          </div>
+          <span class="demo-pill" data-i18n="demoTag">DEMO</span>
+        </div>
+        <div class="team-members" id="teamMembers"></div>
+        <form class="team-form" id="teamForm">
+          <label><span data-i18n="memberName">Üye adı</span><input id="teamMemberName" maxlength="50" required placeholder="Örn. Deniz" data-i18n-placeholder="memberNamePlaceholder" /></label>
+          <label><span data-i18n="memberRole">Rol</span><select id="teamMemberRole"><option value="analyst" data-i18n="roleAnalyst">Analist</option><option value="viewer" data-i18n="roleViewer">Görüntüleyici</option></select></label>
+          <button type="submit" data-i18n="addTeamMember">Demo üye ekle</button>
+        </form>
+      </section>
+
+      <section class="ai-section" id="ai">
+        <div class="info-panel ai-panel">
+          <div class="info-heading">
+            <div class="ai-symbol" aria-hidden="true">AI</div>
+            <div>
+              <p class="section-kicker" data-i18n="replyAssistant">YANIT ASİSTANI</p>
+              <h2 data-i18n="aiAutoReply">Yapay zekâ ile otomatik yanıt</h2>
+            </div>
+            <span class="demo-pill">DEMO</span>
+          </div>
+          <p class="info-copy" data-i18n="aiDescription">Demo akışındaki yeni yorumlara örnek yanıt hazırlar. Yanıtlar yalnızca bu ekranda görünür; hiçbir sosyal medya hesabına gönderilmez.</p>
+          <div class="ai-controls">
+            <label for="aiProvider" data-i18n="replyEngine">Yanıt motoru</label>
+            <select id="aiProvider">
+              <option value="demo" data-i18n="demoReplyAssistant">DATAVEX demo yanıt asistanı</option>
+              <option value="gemini" disabled data-i18n="geminiSetup">Google Gemini · API kurulumu gerekli</option>
+              <option value="openai" disabled data-i18n="openAiSetup">OpenAI · API kurulumu gerekli</option>
+            </select>
+            <label class="auto-reply-control">
+              <input id="autoReplyToggle" type="checkbox" checked />
+              <span data-i18n="prepareAutoReplies">Demo yorumlarına otomatik yanıt hazırla</span>
+            </label>
+          </div>
+          <p class="ai-status" id="aiStatus">Demo yanıtları açık. Canlı AI ve platforma yanıt gönderme henüz bağlı değil.</p>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <section class="info-panel footer-panel" id="about">
+          <p class="section-kicker" data-i18n="aboutKicker">DATAVEX HAKKINDA</p>
+          <h2 data-i18n="aboutTitle">Yorumları anlamlı içgörülere dönüştür.</h2>
+          <p class="info-copy" data-i18n="aboutDescription">DATAVEX, işletmelerin sosyal medya yorumlarını tek akışta incelemesine; yorum kaynaklarını, zaman içindeki eğilimleri ve olumlu/olumsuz/nötr geri bildirimleri görmesine yardımcı olan bir sosyal dinleme uygulamasıdır.</p>
+          <div class="about-points">
+            <article><span class="about-point-icon" aria-hidden="true">01</span><div><h3 data-i18n="aboutPoint1Title">Tek yerde görünürlük</h3><p data-i18n="aboutPoint1Text">Farklı platformlardan gelen geri bildirimleri ortak bir akışta takip etmeyi hedefler.</p></div></article>
+            <article><span class="about-point-icon" aria-hidden="true">02</span><div><h3 data-i18n="aboutPoint2Title">Duygu ve eğilim analizi</h3><p data-i18n="aboutPoint2Text">Olumlu, olumsuz ve nötr yorumları ayırarak müşteri deneyimindeki değişimleri fark etmeye yardımcı olur.</p></div></article>
+            <article><span class="about-point-icon" aria-hidden="true">03</span><div><h3 data-i18n="aboutPoint3Title">Şeffaf demo</h3><p data-i18n="aboutPoint3Text">Örnek veriler ve yanıtlar açıkça demo olarak işaretlenir; bağlı olmayan hesaplardan gerçek veri alındığı iddia edilmez.</p></div></article>
+          </div>
+          <p class="about-note" data-i18n="aboutStatus">DATAVEX geliştirme aşamasındadır. Gerçek platform bağlantıları ve canlı AI özellikleri, ilgili servisler yapılandırıldığında kullanılabilir.</p>
+        </section>
+        <section class="info-panel footer-panel contact-panel" id="contact">
+          <p class="section-kicker" data-i18n="contactKicker">İLETİŞİM</p>
+          <h2 data-i18n="contactTitle">DATAVEX ekibine ulaş</h2>
+          <p class="info-copy" data-i18n="contactDescription">Ürün önerisi, iş birliği veya teknik geri bildirimini aşağıdaki formdan hazırlayabilirsin.</p>
+          <div class="contact-details">
+            <div><span class="contact-detail-icon" aria-hidden="true">✉</span><span><strong data-i18n="contactEmailTitle">E-posta</strong><small data-i18n="contactEmailText">Henüz resmi bir destek adresi tanımlanmadı.</small></span></div>
+            <div><span class="contact-detail-icon" aria-hidden="true">↗</span><span><strong data-i18n="contactResponseTitle">Yanıt ve gizlilik</strong><small data-i18n="contactResponseText">Form demo modunda; bilgiler gönderilmez veya kaydedilmez.</small></span></div>
+          </div>
+          <form id="contactForm" class="contact-form">
+            <div class="contact-form-row">
+              <label><span data-i18n="yourName">Adın</span><input name="name" autocomplete="name" required maxlength="80" placeholder="Ad Soyad" data-i18n-placeholder="namePlaceholder" /></label>
+              <label>
+                <span id="emailFieldLabel" data-i18n="yourEmail">E-posta adresin</span>
+                <span class="email-input-control">
+                  <input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="ornek@eposta.com" aria-labelledby="emailFieldLabel" aria-describedby="emailShortcutHint" data-i18n-placeholder="emailPlaceholder" />
+                  <button class="email-at-button" id="insertEmailAt" type="button" aria-label="E-posta alanına @ ekle (AltGr+Q)" data-i18n-aria-label="insertEmailAt"> @ </button>
+                </span>
+                <small class="email-shortcut-hint" id="emailShortcutHint" data-i18n="emailShortcutHint">Kısayol: AltGr + Q</small>
+              </label>
+            </div>
+            <label><span data-i18n="messageTopic">Konu</span><select name="topic" required><option value="" data-i18n="chooseTopic">Bir konu seç</option><option value="feedback" data-i18n="topicFeedback">Ürün geri bildirimi</option><option value="partnership" data-i18n="topicPartnership">İş birliği</option><option value="support" data-i18n="topicSupport">Teknik destek</option><option value="other" data-i18n="topicOther">Diğer</option></select></label>
+            <label><span data-i18n="yourMessage">Mesajın</span><textarea name="message" rows="4" required maxlength="1000" placeholder="Mesajını buraya yaz..." data-i18n-placeholder="messagePlaceholder"></textarea></label>
+            <button class="contact-submit" type="submit" data-i18n="prepareMessage">Mesajı hazırla</button>
+            <p class="contact-form-note" id="contactFormNote" data-i18n="contactFormNote">Demo form: bilgiler bu cihazdan gönderilmez ve saklanmaz.</p>
+          </form>
+        </section>
+      </footer>
+      <div class="copyright"><span>© <span id="currentYear"></span> DATAVEX · </span><span data-i18n="demoDisclaimer">Demo içerikleri örnek amaçlıdır</span></div>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="app.js"></script>
+  </body>
+</html>

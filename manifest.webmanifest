@@ -1,0 +1,17 @@
+{
+  "name": "DATAVEX Yorum Analizi",
+  "short_name": "DATAVEX",
+  "description": "Sosyal medya yorumları için duygu analizi",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f5bfe2",
+  "icons": [
+    {
+      "src": "assets/datavex-logo.jpeg",
+      "sizes": "768x768",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
